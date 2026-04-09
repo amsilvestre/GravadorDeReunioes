@@ -31,8 +31,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: Fix MSVC long path build blocker & enable Vulkan feature flag, create GPU detection module
-- [ ] 01-02: Wire GPU detection into app startup, update settings UI to Auto/CPU, bundle vulkan-1.dll in installer
+- [x] 01-01: Fix MSVC long path build blocker & enable Vulkan feature flag, create GPU detection module
+- [x] 01-02: Wire GPU detection into app startup, update settings UI to Auto/CPU, bundle vulkan-1.dll in installer
 
 ### Phase 2: GPU Transcription Engine
 **Goal**: Transcriptions use Vulkan GPU acceleration when available, falling back to CPU gracefully when not
