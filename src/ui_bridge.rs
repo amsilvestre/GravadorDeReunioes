@@ -481,10 +481,15 @@ pub fn setup(
                     Ok(path) => {
                         {
                             let w = app_weak.clone();
+                            let status_msg = if use_gpu {
+                                "Carregando modelo (GPU)..."
+                            } else {
+                                "Carregando modelo (CPU)..."
+                            };
                             let _ = slint::invoke_from_event_loop(move || {
                                 if let Some(app) = w.upgrade() {
                                     app.set_transcription_progress(0.5);
-                                    app.set_transcription_status("Carregando modelo...".into());
+                                    app.set_transcription_status(status_msg.into());
                                 }
                             });
                         }
@@ -562,6 +567,14 @@ pub fn setup(
                     
                     // Notificacao
                     send_notification("Transcrição Concluída", "A transcrição do áudio foi concluída.");
+
+                    // GPU fallback notification
+                    if gpu_fallback.load(Ordering::SeqCst) {
+                        send_notification(
+                            "Gravador de Reuniões",
+                            "GPU indisponível — transcrição usou CPU"
+                        );
+                    }
                 }
                 Err(e) => {
                     let err_msg: slint::SharedString = format!("Erro: {}", e).into();
