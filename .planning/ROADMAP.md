@@ -70,10 +70,10 @@ Plans:
   1. Project compiles on Windows with whisper-rs `cuda` feature flag enabled (alongside Vulkan)
   2. When "Auto" is selected and an NVIDIA GPU is detected, transcription uses the CUDA backend and produces correct output
   3. CUDA path falls back to Vulkan then CPU if CUDA initialization fails (graceful three-tier fallback: CUDA → Vulkan → CPU)
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 04-01: [TBD]
+- [x] 04-01-PLAN.md — Enable CUDA feature flag and implement three-tier fallback
 
 ## Progress
 
@@ -85,4 +85,4 @@ Phases execute in numeric order: 1 → 2 → 3, Phase 4 can run after Phase 2
 | 1. Build Foundation & GPU Detection | 0/2 | Ready to execute | - |
 | 2. GPU Transcription Engine | 0/2 | Not started | - |
 | 3. Settings UI & Hardware Controls | 1/1 | Complete    | 2026-04-09 |
-| 4. CUDA Optimization | 0/1 | Not started | - |
+| 4. CUDA Optimization | 1/1 | Ready to execute | - |
