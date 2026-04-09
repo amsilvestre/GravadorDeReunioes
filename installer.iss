@@ -29,8 +29,16 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
+; Main executable
 Source: "target\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; Visual C++ Redistributable (installed silently)
 Source: "VC_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+; Vulkan runtime DLL — enables GPU acceleration via Vulkan backend.
+; Must be placed at libs\vulkan-1.dll before building the installer.
+; Source: %VULKAN_SDK%\Runtime\vulkan-1.dll or https://vulkan.lunarg.com/sdk/home
+; NOTE: If vulkan-1.dll is missing from libs/, this entry will cause an installer build warning.
+; The app detects missing Vulkan at runtime and falls back to CPU-only mode.
+Source: "libs\vulkan-1.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

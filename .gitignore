@@ -5,3 +5,5 @@
 *.bin
 .claude/memory/
 .claude/plans/
+# Runtime DLLs in libs/ — must be placed manually from Vulkan SDK before building installer
+libs/*.dll
