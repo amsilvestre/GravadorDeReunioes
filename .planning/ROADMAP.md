@@ -43,11 +43,10 @@ Plans:
   2. When GPU initialization fails (missing driver, DLL, or VRAM exhaustion), transcription automatically falls back to CPU and the app informs the user
   3. Flash attention is enabled for GPU transcription, producing correct results on longer audio files
   4. CPU-only transcription continues to work identically to the existing behavior (backward compatible)
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 02-01: [TBD]
-- [ ] 02-02: [TBD]
+- [ ] 02-01: GPU inference with flash attention and CPU fallback
 
 ### Phase 3: Settings UI & Hardware Controls
 **Goal**: Users can configure and monitor GPU acceleration from the settings UI
