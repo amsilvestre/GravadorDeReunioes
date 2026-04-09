@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-04-09T19:10:10.976Z"
+status: completed
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-04-09T19:39:29.130Z"
 last_activity: 2026-04-09
 progress:
   total_phases: 4
-  completed_phases: 2
-  total_plans: 3
-  completed_plans: 3
+  completed_phases: 3
+  total_plans: 4
+  completed_plans: 4
   percent: 100
 ---
 
@@ -21,22 +21,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-09)
 
 **Core value:** Fast, reliable local transcription that leverages any available GPU (Vulkan for AMD/Intel, CUDA for NVIDIA) — not just CPU.
-**Current focus:** Phase 02 — gpu-transcription-engine
+**Current focus:** Phase 03 — settings-ui-hardware-controls
 
 ## Current Position
 
 Phase: 3
-Plan: Not started
-Status: Phase complete — ready for verification
+Plan: 03-01 (complete)
+Status: Phase complete
 Last activity: 2026-04-09
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -46,6 +46,7 @@ Progress: [░░░░░░░░░░] 0%
 |-------|-------|-------|----------|
 | 01 | 2 | - | - |
 | 02 | 1 | - | - |
+| 03 | 1 | 7m | 7m |
 
 **Recent Trend:**
 
@@ -54,6 +55,8 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 02 P01 | 9m55s | 2 tasks | 2 files |
+| Phase 03 P01 | 7m | 2 tasks | 4 files |
+| Phase 03 P01 | 7m | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -67,6 +70,8 @@ Recent decisions affecting current work:
 - [Roadmap]: GGML models for all backends — no GGUF format change needed for GPU inference
 - [Phase 02]: GPU fallback uses Arc<AtomicBool> for thread-safe signaling between transcription thread and UI
 - [Phase 02]: Flash attention enabled only on GPU path; CPU path unchanged for backward compatibility
+- [Phase 03]: active_status_text combines hardware_index preference + GPU detection for dynamic status display
+- [Phase 03]: All Portuguese status text in Rust, not Slint markup — single source of truth
 
 ### Pending Todos
 
@@ -79,6 +84,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-09T18:54:00.378Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-04-09T19:37:00Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None

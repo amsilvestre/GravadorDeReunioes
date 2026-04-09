@@ -22,8 +22,8 @@
 
 ### Settings UI
 
-- [ ] **SETT-01**: Hardware selection dropdown in settings with "Auto" and "CPU" options (Auto = use GPU when available)
-- [ ] **SETT-02**: GPU status display in settings showing detected GPU name and active backend (e.g., "Using Vulkan — AMD Radeon RX 570")
+- [x] **SETT-01**: Hardware selection dropdown in settings with "Auto" and "CPU" options (Auto = use GPU when available)
+- [x] **SETT-02**: GPU status display in settings showing detected GPU name and active backend (e.g., "Using Vulkan — AMD Radeon RX 570")
 
 ## v2 Requirements
 
@@ -67,8 +67,8 @@
 | GPU-03 | Phase 1 | Pending |
 | GPU-04 | Phase 2 | Complete |
 | GPU-05 | Phase 2 | Complete |
-| SETT-01 | Phase 3 | Pending |
-| SETT-02 | Phase 3 | Pending |
+| SETT-01 | Phase 3 | Complete |
+| SETT-02 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 11 total

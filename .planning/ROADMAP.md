@@ -60,7 +60,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01-PLAN.md — Dynamic active backend status display in settings
+- [x] 03-01-PLAN.md — Dynamic active backend status display in settings
 
 ### Phase 4: CUDA Optimization
 **Goal**: NVIDIA GPU owners get faster CUDA-accelerated transcription as an optimized path
