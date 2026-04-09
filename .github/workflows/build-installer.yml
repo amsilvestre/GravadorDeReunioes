@@ -18,8 +18,10 @@ jobs:
       with:
         toolchain: stable
 
-    - name: Build release
-      run: cargo build --release
+    # Build CPU-only (no Vulkan SDK on CI runners).
+    # Full GPU builds require Vulkan SDK installed locally.
+    - name: Build release (CPU-only, no default features)
+      run: cargo build --release --no-default-features
 
     - name: Install Inno Setup
       run: choco install innosetup

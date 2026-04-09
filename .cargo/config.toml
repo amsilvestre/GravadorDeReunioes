@@ -1,6 +1,16 @@
+# Use a shorter target directory to avoid Windows long path issues during
+# whisper-rs-sys Vulkan compilation. The deeply nested CMake build directories
+# inside the default target/ path exceed Windows MAX_PATH limits, causing
+# CMake's compiler detection to fail for the vulkan-shaders-gen ExternalProject.
+# Override with: set CARGO_TARGET_DIR=<your-path> before building.
+[build]
+target-dir = "C:\\target\\gravador"
+
+# Vulkan SDK path — required for whisper-rs Vulkan feature compilation.
+# Set VULKAN_SDK environment variable to override this default path.
+# If the build fails with FTK1011 long path error:
+#   1. Enable Windows long path support: HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled = 1 (DWORD)
+#   2. Ensure the target-dir above points to a short path (or set CARGO_TARGET_DIR)
+#   3. Or move the project to a shorter path (e.g., C:\dev\GravadorDeReunioes)
 [env]
-VULKAN_SDK = "C:\\VulkanSDK\\1.3.296.0"
-CMAKE_GENERATOR = "Ninja"
-CMAKE_C_COMPILER = "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.39.33519\\bin\\Hostx64\\x64\\cl.exe"
-CMAKE_CXX_COMPILER = "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.39.33519\\bin\\Hostx64\\x64\\cl.exe"
-CMAKE_MAKE_PROGRAM = "C:\\VulkanSDK\\1.3.296.0\\Bin\\ninja.exe"
+VULKAN_SDK = { value = "C:\\VulkanSDK\\1.3.296.0", force = false }

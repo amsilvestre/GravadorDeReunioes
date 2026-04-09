@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2021"
 description = "Gravador de reunioes com transcricao automatica"
 
+[features]
+default = ["gpu"]
+gpu = ["whisper-rs/vulkan"]
+
 [dependencies]
 slint = "1"
 image = { version = "0.25", default-features = false, features = ["ico", "png"] }
