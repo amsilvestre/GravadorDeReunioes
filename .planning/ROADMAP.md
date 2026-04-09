@@ -56,11 +56,11 @@ Plans:
   1. User can select "Auto" (use GPU when available) or "CPU" (force CPU-only) from the hardware dropdown in settings
   2. Settings page displays the detected GPU name and active backend (e.g., "Using Vulkan — AMD Radeon RX 570" or "Using CPU — no GPU detected")
   3. The hardware preference persists across app restarts (saved to SQLite)
-**Plans**: TBD
+**Plans**: 1 plan
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01: [TBD]
+- [ ] 03-01-PLAN.md — Dynamic active backend status display in settings
 
 ### Phase 4: CUDA Optimization
 **Goal**: NVIDIA GPU owners get faster CUDA-accelerated transcription as an optimized path
