@@ -22,14 +22,17 @@ Fast, reliable local transcription that leverages any available GPU (Vulkan for 
 - ✓ Copy/export transcription text — existing
 - ✓ Recording countdown delay — existing
 
+- ✓ Vulkan build compilation enabled (whisper-rs/vulkan feature gate) — Phase 1
+- ✓ GPU detection module (WMI + Vulkan DLL + CUDA checks) — Phase 1
+- ✓ Hardware selection dropdown (Auto / CPU) in settings — Phase 1
+- ✓ GPU status display showing detected GPU name — Phase 1
+- ✓ Vulkan runtime DLL bundled in installer — Phase 1
+
 ### Active
 
 - [ ] Vulkan GPU acceleration for local Whisper transcription (AMD, Intel, NVIDIA GPUs)
 - [ ] CUDA GPU acceleration for local Whisper transcription (NVIDIA GPUs)
-- [ ] Auto-detection of available GPU backends at runtime
-- [ ] Hardware selection dropdown (Auto / CPU) in settings
 - [ ] Flash attention for faster GPU inference on longer audio
-- [ ] GPU status display showing active backend and GPU device name
 - [ ] CPU fallback when GPU initialization fails
 
 ### Out of Scope
@@ -46,7 +49,9 @@ Fast, reliable local transcription that leverages any available GPU (Vulkan for 
 - **Current architecture:** `TranscriptionEngine` trait in `src/transcription/mod.rs` with `LocalEngine` and `CloudEngine` implementations; `LocalEngine` uses whisper-rs with GGML models running on CPU only
 - **GPU motivation:** User has AMD/Intel GPU; current local inference is CPU-only and slow for larger models. Vulkan support enables GPU acceleration on any GPU vendor.
 - **Model formats:** GGML (.bin) format works on ALL backends (CPU, Vulkan, CUDA); no format change needed for GPU inference
-- **whisper-rs** binds to whisper.cpp which has added Vulkan backend support; need to evaluate if whisper-rs exposes this or if a different approach is needed
+- **whisper-rs** binds to whisper.cpp which has Vulkan backend support; whisper-rs `vulkan` feature flag enables it
+- **Build:** Project now compiles with whisper-rs/vulkan feature; long path issue resolved via target-dir redirect
+- **GPU detection:** `src/gpu/` module detects GPU via WMI, checks Vulkan DLL and CUDA availability
 
 ## Constraints
 
@@ -60,9 +65,10 @@ Fast, reliable local transcription that leverages any available GPU (Vulkan for 
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Vulkan + CUDA (not just Vulkan) | NVIDIA users benefit from CUDA's maturity; Vulkan covers AMD/Intel | — Pending |
-| Auto/CPU dropdown (not Vulkan/CUDA/_CPU) | Vulkan and CUDA are compile-time features; ggml auto-selects best backend at runtime; no way to force specific backend via safe API | — Pending |
-| GGML models for all backends | Research confirmed GGML (.bin) format works on GPU; no need for GGUF format change | — Pending |
+| Vulkan + CUDA (not just Vulkan) | NVIDIA users benefit from CUDA's maturity; Vulkan covers AMD/Intel | ⚠️ Revisit — Vulkan compilation enabled in Phase 1, CUDA not yet |
+| Auto/CPU dropdown (not Vulkan/CUDA/_CPU) | Vulkan and CUDA are compile-time features; ggml auto-selects best backend at runtime | ✓ Good — implemented in Phase 1 |
+| GGML models for all backends | Research confirmed GGML (.bin) format works on GPU; no need for GGUF format change | ✓ Good — confirmed during Phase 1 |
+| Target-dir build workaround | MSVC long path FTK1011 error can't be fully solved by manifest alone; used target-dir redirect | ✓ Good — builder compiles successfully |
 
 ## Evolution
 
@@ -82,4 +88,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-09 after initialization*
+*Last updated: 2026-04-09 after Phase 1 completion*
