@@ -60,15 +60,15 @@
 |-------------|-------|--------|
 | BUILD-01 | Phase 1 | Pending |
 | BUILD-02 | Phase 1 | Pending |
-| BUILD-03 | Phase 2 | Pending |
+| BUILD-03 | Phase 4 | Pending |
 | BUILD-04 | Phase 1 | Pending |
 | GPU-01 | Phase 2 | Pending |
-| GPU-02 | Phase 3 | Pending |
-| GPU-03 | Phase 2 | Pending |
+| GPU-02 | Phase 4 | Pending |
+| GPU-03 | Phase 1 | Pending |
 | GPU-04 | Phase 2 | Pending |
 | GPU-05 | Phase 2 | Pending |
-| SETT-01 | Phase 2 | Pending |
-| SETT-02 | Phase 2 | Pending |
+| SETT-01 | Phase 3 | Pending |
+| SETT-02 | Phase 3 | Pending |
 
 **Coverage:**
 - v1 requirements: 11 total
