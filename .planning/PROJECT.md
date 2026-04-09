@@ -30,10 +30,13 @@ Fast, reliable local transcription that leverages any available GPU (Vulkan for 
 
 ### Active
 
-- [ ] Vulkan GPU acceleration for local Whisper transcription (AMD, Intel, NVIDIA GPUs)
+- ✓ Vulkan GPU acceleration for local Whisper transcription (AMD, Intel, NVIDIA GPUs) — Phase 2
+- ✓ Flash attention for faster GPU inference on longer audio — Phase 2
+- ✓ CPU fallback when GPU initialization fails — Phase 2
+
+### Active
+
 - [ ] CUDA GPU acceleration for local Whisper transcription (NVIDIA GPUs)
-- [ ] Flash attention for faster GPU inference on longer audio
-- [ ] CPU fallback when GPU initialization fails
 
 ### Out of Scope
 
@@ -52,6 +55,7 @@ Fast, reliable local transcription that leverages any available GPU (Vulkan for 
 - **whisper-rs** binds to whisper.cpp which has Vulkan backend support; whisper-rs `vulkan` feature flag enables it
 - **Build:** Project now compiles with whisper-rs/vulkan feature; long path issue resolved via target-dir redirect
 - **GPU detection:** `src/gpu/` module detects GPU via WMI, checks Vulkan DLL and CUDA availability
+- **GPU inference:** LocalEngine uses `use_gpu=true` + `flash_attn=true` when Auto mode and GPU detected; falls back to CPU with Arc<AtomicBool> flag and toast notification
 
 ## Constraints
 
@@ -86,6 +90,9 @@ This document evolves at phase transitions and milestone boundaries.
 2. Core Value check — still the right priority?
 3. Audit Out of Scope — reasons still valid?
 4. Update Context with current state
+| GPU fallback via Arc<AtomicBool> | Thread-safe flag set when CPU retry succeeds after GPU init failure; toast notification shown | ✓ Good — implemented in Phase 2 |
+| Flash attention as context parameter | flash_attn set on WhisperContextParameters (context creation time), not FullParams (transcription time) | ✓ Good — matches whisper-rs 0.16 API |
 
 ---
-*Last updated: 2026-04-09 after Phase 1 completion*
+
+*Last updated: 2026-04-09 after Phase 2 completion*
