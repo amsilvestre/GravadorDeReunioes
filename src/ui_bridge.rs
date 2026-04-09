@@ -364,8 +364,11 @@ pub fn setup(
         let state = state_clone.clone();
         let app_weak = app_weak.clone();
 
-        std::thread::spawn(move || {
-            let (wav_path, engine_type, api_key, models_dir, model_name, language_code, use_gpu) = {
+// Shared flag to detect GPU fallback during transcription
+            let gpu_fallback = Arc::new(AtomicBool::new(false));
+
+            std::thread::spawn(move || {
+                let (wav_path, engine_type, api_key, models_dir, model_name, language_code, use_gpu) = {
                 let s = state.lock().unwrap();
                 let wav_path = match &s.current_recording_path {
                     Some(p) => p.clone(),
@@ -499,7 +502,7 @@ pub fn setup(
                                 }
                             });
                         });
-                        let engine = crate::transcription::local::LocalEngine::new(path, use_gpu);
+                        let engine = crate::transcription::local::LocalEngine::new(path, use_gpu, gpu_fallback.clone());
                         engine.transcribe(&wav_path, language_code.as_deref(), on_progress)
                     }
                 }

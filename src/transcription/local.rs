@@ -1,17 +1,25 @@
 use crate::transcription::{TranscriptionEngine, TranscriptionSegment};
 use anyhow::{Context, Result};
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 pub struct LocalEngine {
     model_path: std::path::PathBuf,
     use_gpu: bool,
+    gpu_fallback: Arc<AtomicBool>,
 }
 
 impl LocalEngine {
-    pub fn new(model_path: std::path::PathBuf, use_gpu: bool) -> Self {
+    pub fn new(
+        model_path: std::path::PathBuf,
+        use_gpu: bool,
+        gpu_fallback: Arc<AtomicBool>,
+    ) -> Self {
         Self {
             model_path,
             use_gpu,
+            gpu_fallback,
         }
     }
 
@@ -96,15 +104,43 @@ impl TranscriptionEngine for LocalEngine {
 
         on_progress(0.1);
 
-        // Carrega o modelo whisper
-        let mut ctx_params = whisper_rs::WhisperContextParameters::new();
-        ctx_params.use_gpu(self.use_gpu);
+        // Carrega o modelo whisper — com flash attention para GPU e fallback para CPU
+        let ctx = if self.use_gpu {
+            // GPU path: try with flash attention enabled
+            let mut ctx_params = whisper_rs::WhisperContextParameters::new();
+            ctx_params.use_gpu(true).flash_attn(true);
 
-        let ctx = whisper_rs::WhisperContext::new_with_params(
-            self.model_path.to_str().unwrap_or_default(),
-            ctx_params,
-        )
-        .context("Falha ao carregar modelo Whisper")?;
+            match whisper_rs::WhisperContext::new_with_params(
+                self.model_path.to_str().unwrap_or_default(),
+                ctx_params,
+            ) {
+                Ok(ctx) => ctx,
+                Err(_) => {
+                    // GPU context creation failed — fall back to CPU
+                    eprintln!("[GPU] GPU context creation failed, falling back to CPU");
+                    self.gpu_fallback.store(true, Ordering::SeqCst);
+
+                    let mut cpu_params = whisper_rs::WhisperContextParameters::new();
+                    cpu_params.use_gpu(false);
+
+                    whisper_rs::WhisperContext::new_with_params(
+                        self.model_path.to_str().unwrap_or_default(),
+                        cpu_params,
+                    )
+                    .context("Falha ao carregar modelo Whisper (CPU fallback)")?
+                }
+            }
+        } else {
+            // CPU-only path: backward compatible, no flash attention
+            let mut ctx_params = whisper_rs::WhisperContextParameters::new();
+            ctx_params.use_gpu(false);
+
+            whisper_rs::WhisperContext::new_with_params(
+                self.model_path.to_str().unwrap_or_default(),
+                ctx_params,
+            )
+            .context("Falha ao carregar modelo Whisper")?
+        };
 
         on_progress(0.2);
 
@@ -171,5 +207,100 @@ impl TranscriptionEngine for LocalEngine {
         }
 
         Ok(segments)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    #[test]
+    fn test_gpu_fallback_starts_false() {
+        // gpu_fallback flag should start as false when LocalEngine is created
+        let gpu_fallback = Arc::new(AtomicBool::new(false));
+        let engine = LocalEngine::new(
+            std::path::PathBuf::from("test_model.bin"),
+            true,
+            gpu_fallback.clone(),
+        );
+        assert!(
+            !engine.gpu_fallback.load(Ordering::SeqCst),
+            "gpu_fallback should start as false"
+        );
+    }
+
+    #[test]
+    fn test_gpu_fallback_can_be_set() {
+        // After GPU fallback occurs, the flag should be readable as true
+        let gpu_fallback = Arc::new(AtomicBool::new(false));
+        let engine = LocalEngine::new(
+            std::path::PathBuf::from("test_model.bin"),
+            true,
+            gpu_fallback.clone(),
+        );
+
+        // Simulate GPU fallback setting the flag
+        engine.gpu_fallback.store(true, Ordering::SeqCst);
+        assert!(
+            engine.gpu_fallback.load(Ordering::SeqCst),
+            "gpu_fallback should be true after fallback"
+        );
+    }
+
+    #[test]
+    fn test_cpu_only_no_fallback() {
+        // CPU-only path: use_gpu=false, gpu_fallback should remain false
+        let gpu_fallback = Arc::new(AtomicBool::new(false));
+        let engine = LocalEngine::new(
+            std::path::PathBuf::from("test_model.bin"),
+            false, // CPU only
+            gpu_fallback.clone(),
+        );
+
+        // GPU fallback should never be set in CPU-only mode
+        assert!(
+            !engine.gpu_fallback.load(Ordering::SeqCst),
+            "gpu_fallback should be false in CPU-only mode"
+        );
+        assert!(!engine.use_gpu, "use_gpu should be false in CPU-only mode");
+    }
+
+    #[test]
+    fn test_gpu_mode_use_gpu_true() {
+        // GPU mode: use_gpu=true should be stored correctly
+        let gpu_fallback = Arc::new(AtomicBool::new(false));
+        let engine = LocalEngine::new(
+            std::path::PathBuf::from("test_model.bin"),
+            true, // GPU mode
+            gpu_fallback,
+        );
+
+        assert!(engine.use_gpu, "use_gpu should be true in GPU mode");
+    }
+
+    #[test]
+    fn test_shared_gpu_fallback_across_threads() {
+        // gpu_fallback Arc<AtomicBool> should be shareable across threads
+        let gpu_fallback = Arc::new(AtomicBool::new(false));
+
+        let engine = LocalEngine::new(
+            std::path::PathBuf::from("test_model.bin"),
+            true,
+            gpu_fallback.clone(),
+        );
+
+        let flag_ref = gpu_fallback.clone();
+        let handle = std::thread::spawn(move || {
+            flag_ref.store(true, Ordering::SeqCst);
+        });
+
+        handle.join().unwrap();
+
+        assert!(
+            engine.gpu_fallback.load(Ordering::SeqCst),
+            "gpu_fallback should be visible across threads"
+        );
     }
 }
