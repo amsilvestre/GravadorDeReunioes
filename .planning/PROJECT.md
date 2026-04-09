@@ -28,11 +28,12 @@ Fast, reliable local transcription that leverages any available GPU (Vulkan for 
 - ✓ GPU status display showing detected GPU name — Phase 1
 - ✓ Vulkan runtime DLL bundled in installer — Phase 1
 
-### Active
-
 - ✓ Vulkan GPU acceleration for local Whisper transcription (AMD, Intel, NVIDIA GPUs) — Phase 2
 - ✓ Flash attention for faster GPU inference on longer audio — Phase 2
 - ✓ CPU fallback when GPU initialization fails — Phase 2
+- ✓ Hardware dropdown (Auto/CPU) with dynamic GPU status display — Phase 3
+- ✓ Active backend status text updates immediately on dropdown change — Phase 3
+- ✓ Hardware preference persists across app restarts via SQLite — Phase 3
 
 ### Active
 
@@ -95,4 +96,4 @@ This document evolves at phase transitions and milestone boundaries.
 
 ---
 
-*Last updated: 2026-04-09 after Phase 2 completion*
+*Last updated: 2026-04-09 after Phase 3 completion*
