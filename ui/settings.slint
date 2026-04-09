@@ -109,16 +109,12 @@ export component SettingsPanel inherits Rectangle {
                     selected(value) => { root.hardware-changed(self.current-index); }
                 }
 
-                if root.gpu-available: Text {
+                Text {
                     text: root.gpu-status-text;
                     font-size: 12px;
-                    color: AppStyle.success-green;
-                    wrap: word-wrap;
-                }
-                if !root.gpu-available: Text {
-                    text: "Nenhuma GPU detectada. Usando CPU.";
-                    font-size: 12px;
-                    color: AppStyle.text-secondary;
+                    color: root.hardware-index == 0 && root.gpu-available
+                        ? AppStyle.success-green
+                        : AppStyle.text-secondary;
                     wrap: word-wrap;
                 }
             }

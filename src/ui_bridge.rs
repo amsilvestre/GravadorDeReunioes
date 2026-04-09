@@ -101,7 +101,7 @@ pub fn setup(
     app.set_api_key(config.api_key.into());
     app.set_output_dir(config.output_dir.to_string_lossy().to_string().into());
     app.set_gpu_available(gpu_info.has_gpu());
-    app.set_gpu_status_text(gpu_info.status_text().into());
+    app.set_gpu_status_text(gpu_info.active_status_text(hardware_index).into());
     app.global::<AppStyle>()
         .set_dark_theme(config.theme_index == 1);
 
@@ -677,7 +677,18 @@ pub fn setup(
     });
     app.on_model_changed(move |_idx| {});
     app.on_language_changed(move |_idx| {});
-    app.on_hardware_changed(move |_idx| {});
+    let state_clone = state.clone();
+    let app_weak = app.as_weak();
+    app.on_hardware_changed(move |idx| {
+        let gpu_info = {
+            let s = state_clone.lock().unwrap();
+            s.gpu_info.clone()
+        };
+        let status = gpu_info.active_status_text(idx);
+        let _ = app_weak.upgrade_in_event_loop(move |app: AppWindow| {
+            app.set_gpu_status_text(status.into());
+        });
+    });
     app.on_input_device_changed(move |_idx| {});
     app.on_output_device_changed(move |_idx| {});
 
