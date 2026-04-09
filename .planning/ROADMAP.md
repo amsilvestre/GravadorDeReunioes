@@ -28,12 +28,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. App detects available GPU hardware (vendor, device name, VRAM) at startup and logs it (e.g., "AMD Radeon RX 570 detected with 8192MB VRAM")
   3. App starts successfully whether or not a GPU is present — detection never crashes the app
   4. Inno Setup installer includes vulkan-1.dll so end users have the Vulkan runtime without manual installation
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: [TBD]
-- [ ] 01-02: [TBD]
-- [ ] 01-03: [TBD]
+- [ ] 01-01: Fix MSVC long path build blocker & enable Vulkan feature flag, create GPU detection module
+- [ ] 01-02: Wire GPU detection into app startup, update settings UI to Auto/CPU, bundle vulkan-1.dll in installer
 
 ### Phase 2: GPU Transcription Engine
 **Goal**: Transcriptions use Vulkan GPU acceleration when available, falling back to CPU gracefully when not
@@ -84,7 +83,7 @@ Phases execute in numeric order: 1 → 2 → 3, Phase 4 can run after Phase 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Build Foundation & GPU Detection | 0/3 | Not started | - |
+| 1. Build Foundation & GPU Detection | 0/2 | Ready to execute | - |
 | 2. GPU Transcription Engine | 0/2 | Not started | - |
 | 3. Settings UI & Hardware Controls | 0/1 | Not started | - |
 | 4. CUDA Optimization | 0/1 | Not started | - |
