@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Build Foundation & GPU Detection** - Resolve Windows build blocker, enable Vulkan compilation, detect GPU hardware at startup
 - [ ] **Phase 2: GPU Transcription Engine** - Vulkan GPU inference with automatic CPU fallback and flash attention
-- [ ] **Phase 3: Settings UI & Hardware Controls** - User-facing GPU configuration dropdown and status display
+- [x] **Phase 3: Settings UI & Hardware Controls** - User-facing GPU configuration dropdown and status display (completed 2026-04-09)
 - [ ] **Phase 4: CUDA Optimization** - NVIDIA-optimized CUDA inference path for faster transcription
 
 ## Phase Details
@@ -84,5 +84,5 @@ Phases execute in numeric order: 1 → 2 → 3, Phase 4 can run after Phase 2
 |-------|----------------|--------|-----------|
 | 1. Build Foundation & GPU Detection | 0/2 | Ready to execute | - |
 | 2. GPU Transcription Engine | 0/2 | Not started | - |
-| 3. Settings UI & Hardware Controls | 0/1 | Not started | - |
+| 3. Settings UI & Hardware Controls | 1/1 | Complete    | 2026-04-09 |
 | 4. CUDA Optimization | 0/1 | Not started | - |
