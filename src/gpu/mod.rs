@@ -40,6 +40,37 @@ impl GpuInfo {
             (false, false) => "No GPU detected — using CPU".to_string(),
         }
     }
+
+    /// Returns a Portuguese status text indicating the **effective** transcription backend
+    /// based on the user's hardware preference (hardware_index) combined with GPU detection.
+    ///
+    /// - hardware_index=0 (Auto): uses GPU if available, CPU otherwise
+    /// - hardware_index=1 (CPU forced): always uses CPU, noting if a GPU is available but bypassed
+    pub fn active_status_text(&self, hardware_index: i32) -> String {
+        let gpu_name = self.gpu_name.as_deref().unwrap_or("GPU desconhecida");
+
+        if hardware_index == 0 {
+            // Auto mode: use best available backend
+            if self.has_gpu() {
+                let backend = match (self.vulkan_available, self.cuda_available) {
+                    (true, true) => "Vulkan/CUDA",
+                    (true, false) => "Vulkan",
+                    (false, true) => "CUDA",
+                    (false, false) => unreachable!(), // has_gpu() is true
+                };
+                format!("Usando {} — {}", backend, gpu_name)
+            } else {
+                "Usando CPU — nenhuma GPU detectada".to_string()
+            }
+        } else {
+            // CPU forced mode
+            if self.has_gpu() {
+                format!("Usando CPU — GPU disponível: {}", gpu_name)
+            } else {
+                "Usando CPU — nenhuma GPU detectada".to_string()
+            }
+        }
+    }
 }
 
 impl Default for GpuInfo {
