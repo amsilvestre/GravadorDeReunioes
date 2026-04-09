@@ -337,4 +337,119 @@ mod tests {
         }
         // On non-Windows or restricted environments, result is None — also valid
     }
+
+    // === active_status_text tests ===
+
+    #[test]
+    fn test_active_status_auto_vulkan() {
+        // hardware_index=0 (Auto) with Vulkan GPU → "Usando Vulkan — AMD RX 570"
+        let info = GpuInfo {
+            gpu_name: Some("AMD RX 570".to_string()),
+            gpu_vendor: Some("Advanced Micro Devices, Inc.".to_string()),
+            vram_bytes: Some(8589934592),
+            vulkan_available: true,
+            cuda_available: false,
+            recommended_backend: GpuBackend::Auto,
+        };
+        assert_eq!(info.active_status_text(0), "Usando Vulkan — AMD RX 570");
+    }
+
+    #[test]
+    fn test_active_status_auto_vulkan_cuda() {
+        // hardware_index=0 (Auto) with both Vulkan+CUDA → "Usando Vulkan/CUDA — NVIDIA RTX 4090"
+        let info = GpuInfo {
+            gpu_name: Some("NVIDIA RTX 4090".to_string()),
+            gpu_vendor: Some("NVIDIA".to_string()),
+            vram_bytes: Some(26843545600),
+            vulkan_available: true,
+            cuda_available: true,
+            recommended_backend: GpuBackend::Auto,
+        };
+        assert_eq!(
+            info.active_status_text(0),
+            "Usando Vulkan/CUDA — NVIDIA RTX 4090"
+        );
+    }
+
+    #[test]
+    fn test_active_status_auto_cuda_only() {
+        // hardware_index=0 (Auto) with CUDA only → "Usando CUDA — NVIDIA GTX 1080"
+        let info = GpuInfo {
+            gpu_name: Some("NVIDIA GTX 1080".to_string()),
+            gpu_vendor: Some("NVIDIA".to_string()),
+            vram_bytes: Some(8589934592),
+            vulkan_available: false,
+            cuda_available: true,
+            recommended_backend: GpuBackend::Auto,
+        };
+        assert_eq!(info.active_status_text(0), "Usando CUDA — NVIDIA GTX 1080");
+    }
+
+    #[test]
+    fn test_active_status_auto_no_gpu() {
+        // hardware_index=0 (Auto) with no GPU → "Usando CPU — nenhuma GPU detectada"
+        let info = GpuInfo {
+            gpu_name: None,
+            gpu_vendor: None,
+            vram_bytes: None,
+            vulkan_available: false,
+            cuda_available: false,
+            recommended_backend: GpuBackend::Cpu,
+        };
+        assert_eq!(
+            info.active_status_text(0),
+            "Usando CPU — nenhuma GPU detectada"
+        );
+    }
+
+    #[test]
+    fn test_active_status_cpu_forced_with_gpu() {
+        // hardware_index=1 (CPU forced) with GPU available → "Usando CPU — GPU disponível: {gpu_name}"
+        let info = GpuInfo {
+            gpu_name: Some("AMD RX 570".to_string()),
+            gpu_vendor: Some("Advanced Micro Devices, Inc.".to_string()),
+            vram_bytes: Some(8589934592),
+            vulkan_available: true,
+            cuda_available: false,
+            recommended_backend: GpuBackend::Auto,
+        };
+        assert_eq!(
+            info.active_status_text(1),
+            "Usando CPU — GPU disponível: AMD RX 570"
+        );
+    }
+
+    #[test]
+    fn test_active_status_cpu_forced_no_gpu() {
+        // hardware_index=1 (CPU forced) with no GPU → "Usando CPU — nenhuma GPU detectada"
+        let info = GpuInfo {
+            gpu_name: None,
+            gpu_vendor: None,
+            vram_bytes: None,
+            vulkan_available: false,
+            cuda_available: false,
+            recommended_backend: GpuBackend::Cpu,
+        };
+        assert_eq!(
+            info.active_status_text(1),
+            "Usando CPU — nenhuma GPU detectada"
+        );
+    }
+
+    #[test]
+    fn test_active_status_gpu_name_none_fallback() {
+        // hardware_index=0 (Auto) with GPU but gpu_name=None → uses "GPU desconhecida"
+        let info = GpuInfo {
+            gpu_name: None,
+            gpu_vendor: Some("Unknown Vendor".to_string()),
+            vram_bytes: None,
+            vulkan_available: true,
+            cuda_available: false,
+            recommended_backend: GpuBackend::Auto,
+        };
+        assert_eq!(
+            info.active_status_text(0),
+            "Usando Vulkan — GPU desconhecida"
+        );
+    }
 }
