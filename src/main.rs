@@ -3,6 +3,7 @@
 mod audio;
 mod config;
 mod db;
+mod gpu;
 mod transcription;
 mod ui_bridge;
 
