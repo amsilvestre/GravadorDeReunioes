@@ -46,7 +46,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 02-01: GPU inference with flash attention and CPU fallback
+- [x] 02-01: GPU inference with flash attention and CPU fallback
 
 ### Phase 3: Settings UI & Hardware Controls
 **Goal**: Users can configure and monitor GPU acceleration from the settings UI

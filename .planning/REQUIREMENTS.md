@@ -14,11 +14,11 @@
 
 ### GPU Backend
 
-- [ ] **GPU-01**: App uses Vulkan GPU for Whisper inference when available and enabled (AMD, Intel, NVIDIA GPUs)
+- [x] **GPU-01**: App uses Vulkan GPU for Whisper inference when available and enabled (AMD, Intel, NVIDIA GPUs)
 - [ ] **GPU-02**: App uses CUDA GPU for Whisper inference when NVIDIA GPU is available and enabled
 - [ ] **GPU-03**: App automatically detects available GPU at startup and selects best backend (CUDA > Vulkan > CPU)
-- [ ] **GPU-04**: App falls back to CPU inference when GPU initialization fails (driver issues, missing DLLs, VRAM exhaustion)
-- [ ] **GPU-05**: Flash attention is enabled for GPU inference to improve speed on longer audio
+- [x] **GPU-04**: App falls back to CPU inference when GPU initialization fails (driver issues, missing DLLs, VRAM exhaustion)
+- [x] **GPU-05**: Flash attention is enabled for GPU inference to improve speed on longer audio
 
 ### Settings UI
 
@@ -62,11 +62,11 @@
 | BUILD-02 | Phase 1 | Pending |
 | BUILD-03 | Phase 4 | Pending |
 | BUILD-04 | Phase 1 | Pending |
-| GPU-01 | Phase 2 | Pending |
+| GPU-01 | Phase 2 | Complete |
 | GPU-02 | Phase 4 | Pending |
 | GPU-03 | Phase 1 | Pending |
-| GPU-04 | Phase 2 | Pending |
-| GPU-05 | Phase 2 | Pending |
+| GPU-04 | Phase 2 | Complete |
+| GPU-05 | Phase 2 | Complete |
 | SETT-01 | Phase 3 | Pending |
 | SETT-02 | Phase 3 | Pending |
 
