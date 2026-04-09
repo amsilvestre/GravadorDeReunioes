@@ -100,6 +100,7 @@ export component AppWindow inherits Window {
     in property <[string]> input-devices: [];
     in property <[string]> output-devices: [];
     in property <bool> gpu-available: false;
+    in property <string> gpu-status-text: "";
 
     // === Propriedades de historico ===
     in property <[RecordingItem]> recordings: [];
@@ -284,6 +285,7 @@ export component AppWindow inherits Window {
                     output-dir <=> root.output-dir;
                     device-options: root.input-devices;
                     gpu-available: root.gpu-available;
+                    gpu-status-text: root.gpu-status-text;
                     save-settings => { root.save-settings(); }
                     api-key-changed(key) => { root.api-key-changed(key); }
                     engine-changed(idx) => { root.engine-changed(idx); }

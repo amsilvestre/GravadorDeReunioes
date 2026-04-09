@@ -49,27 +49,26 @@ fn apply_transcription_search(app: &AppWindow, state: &Arc<Mutex<AppState>>) {
     app.set_transcription_segments(model.into());
 }
 
-fn detect_gpu_available() -> bool {
-    std::process::Command::new("nvidia-smi")
-        .arg("-L")
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
-}
-
 pub struct AppState {
     pub config: AppConfig,
     pub db: Database,
+    pub gpu_info: crate::gpu::GpuInfo,
     pub current_recording_id: Option<i64>,
     pub current_recording_path: Option<std::path::PathBuf>,
     pub last_transcription_text: Option<String>,
     pub last_transcription_segments: Vec<crate::TranscriptionSegment>,
 }
 
-pub fn setup(app: &AppWindow, db: Database, config: AppConfig) -> Result<()> {
+pub fn setup(
+    app: &AppWindow,
+    db: Database,
+    config: AppConfig,
+    gpu_info: crate::gpu::GpuInfo,
+) -> Result<()> {
     let state = Arc::new(Mutex::new(AppState {
         config: config.clone(),
         db,
+        gpu_info: gpu_info.clone(),
         current_recording_id: None,
         current_recording_path: None,
         last_transcription_text: None,
@@ -86,21 +85,23 @@ pub fn setup(app: &AppWindow, db: Database, config: AppConfig) -> Result<()> {
     let paused_flag_for_resume = paused_flag.clone();
 
     // Carrega configuracoes na UI
-    let gpu_available = detect_gpu_available();
     app.set_engine_index(config.engine);
     app.set_theme_index(config.theme_index);
     app.set_model_index(config.model_index);
     app.set_language_index(config.language_index);
-    app.set_hardware_index(if gpu_available {
-        config.hardware_index
+    // hardware_index: 0=Auto (use GPU when available), 1=CPU only
+    let hardware_index = if gpu_info.has_gpu() {
+        config.hardware_index // respect user's choice: 0=Auto or 1=CPU
     } else {
-        0
-    });
+        1 // Force CPU-only when no GPU detected
+    };
+    app.set_hardware_index(hardware_index);
     app.set_input_device_index(config.input_device_index);
     app.set_output_device_index(config.output_device_index);
     app.set_api_key(config.api_key.into());
     app.set_output_dir(config.output_dir.to_string_lossy().to_string().into());
-    app.set_gpu_available(gpu_available);
+    app.set_gpu_available(gpu_info.has_gpu());
+    app.set_gpu_status_text(gpu_info.status_text().into());
     app.global::<AppStyle>()
         .set_dark_theme(config.theme_index == 1);
 
@@ -398,7 +399,9 @@ pub fn setup(app: &AppWindow, db: Database, config: AppConfig) -> Result<()> {
                 let model_name = s.config.model_name().to_string();
                 let models_dir = s.config.models_dir.clone();
                 let language_code = s.config.language_code();
-                let use_gpu = s.config.hardware_index == 1;
+                // hardware_index 0=Auto: use GPU if available
+                // hardware_index 1=CPU: always use CPU
+                let use_gpu = s.config.hardware_index == 0 && s.gpu_info.has_gpu();
                 (wav_path, engine, api_key, models_dir, model_name, language_code, use_gpu)
             };
 
@@ -634,6 +637,7 @@ pub fn setup(app: &AppWindow, db: Database, config: AppConfig) -> Result<()> {
             s.config.theme_index = app.get_theme_index();
             s.config.model_index = app.get_model_index();
             s.config.language_index = app.get_language_index();
+            // hardware_index: 0=Auto (use GPU when available), 1=CPU only
             s.config.hardware_index = app.get_hardware_index();
             s.config.input_device_index = app.get_input_device_index();
             s.config.output_device_index = app.get_output_device_index();

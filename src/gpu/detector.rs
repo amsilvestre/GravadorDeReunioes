@@ -2,7 +2,6 @@ use crate::gpu::{GpuBackend, GpuInfo};
 
 /// WMI GPU query result parsed from PowerShell JSON output.
 #[derive(serde::Deserialize, Debug, Clone)]
-#[allow(dead_code)] // WMI fields are parsed but not all used directly yet
 struct WmiGpuEntry {
     #[serde(rename = "Name")]
     name: Option<String>,
@@ -18,7 +17,6 @@ struct WmiGpuEntry {
 ///
 /// This function never panics. On any failure, it returns a GpuInfo with safe defaults
 /// (no GPU detected, CPU backend recommended).
-#[allow(dead_code)] // Will be wired into startup in Plan 02
 pub fn detect_gpu_info() -> GpuInfo {
     let mut info = GpuInfo::default();
 

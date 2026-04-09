@@ -12,7 +12,7 @@ pub struct AppConfig {
     pub model_index: i32,
     /// Indice do idioma: 0=pt, 1=en, 2=es, etc
     pub language_index: i32,
-    /// 0 = CPU, 1 = GPU
+    /// 0 = Auto (use GPU when available), 1 = CPU only
     pub hardware_index: i32,
     /// Chave API da OpenAI
     pub api_key: String,
@@ -58,10 +58,32 @@ impl AppConfig {
             .and_then(|v| v.parse().ok())
             .unwrap_or(0);
 
-        let hardware_index = db
+        let mut hardware_index = db
             .get_config("hardware_index")?
             .and_then(|v| v.parse().ok())
             .unwrap_or(0);
+
+        // Migration: old semantics 0=CPU, 1=GPU → new semantics 0=Auto, 1=CPU-only
+        // Only migrate if config was previously saved (has any config key) and hasn't been migrated yet
+        let hardware_scheme = db.get_config("hardware_scheme")?;
+        if hardware_scheme.is_none() {
+            let has_existing_config = db.get_config("engine")?.is_some();
+            if has_existing_config {
+                // Old semantics: 0=CPU, 1=GPU
+                // New semantics: 0=Auto, 1=CPU-only
+                // If user had GPU selected (old 1), they want Auto (new 0)
+                // If user had CPU selected (old 0), they want CPU-only (new 1)
+                hardware_index = match hardware_index {
+                    0 => 1, // Old CPU → New CPU-only
+                    1 => 0, // Old GPU → New Auto
+                    _ => 0, // Default to Auto
+                };
+            }
+            let _ = db.set_config("hardware_scheme", "2");
+            if has_existing_config {
+                let _ = db.set_config("hardware_index", &hardware_index.to_string());
+            }
+        }
 
         let api_key = db.get_config("api_key")?.unwrap_or_default();
 

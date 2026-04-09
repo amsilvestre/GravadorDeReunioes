@@ -1,14 +1,14 @@
 pub mod detector;
 
+pub use detector::detect_gpu_info;
+
 #[derive(Debug, Clone, PartialEq)]
-#[allow(dead_code)] // Will be wired into AppState in Plan 02
 pub enum GpuBackend {
     Auto, // Use best available backend (GPU if detected, CPU otherwise)
     Cpu,  // Force CPU-only inference
 }
 
 #[derive(Debug, Clone)]
-#[allow(dead_code)] // Will be wired into AppState in Plan 02
 pub struct GpuInfo {
     pub gpu_name: Option<String>,        // e.g., "AMD Radeon RX 570"
     pub gpu_vendor: Option<String>,      // e.g., "Advanced Micro Devices, Inc."
